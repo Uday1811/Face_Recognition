@@ -1,0 +1,41 @@
+# Test files
+test_*.py
+debug_*.py
+check_*.py
+
+# Documentation (keep only essential)
+*.md
+!README.md
+!RENDER_DEPLOYMENT.md
+
+# Uploads and temp files
+uploads/
+*.jpg
+*.jpeg
+*.png
+*.gif
+
+# IDE
+.vscode/
+.idea/
+
+# Benchmarks
+benchmarks/
+boosted/
+experiments/
+
+# Cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Old nested folders (keep only essential)
+deepface-master/deepface-master/deepface-master/deepface-master/deepface-master/
+
+# Batch files
+*.bat
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3

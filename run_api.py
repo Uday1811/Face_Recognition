@@ -6,8 +6,15 @@ import sys
 import os
 
 # Set database connection for /search and /register endpoints
+# Supports both local and Render deployment
+db_uri = os.environ.get('DATABASE_URL', os.environ.get('DB_URI', 'postgresql://postgres:work123@localhost:5432/deepface'))
+
+# Fix Render's postgres:// to postgresql://
+if db_uri.startswith('postgres://'):
+    db_uri = db_uri.replace('postgres://', 'postgresql://', 1)
+
 os.environ['DEEPFACE_DATABASE_TYPE'] = 'postgres'
-os.environ['DEEPFACE_CONNECTION_DETAILS'] = 'postgresql://postgres:work123@localhost:5432/deepface'
+os.environ['DEEPFACE_CONNECTION_DETAILS'] = db_uri
 
 # Add the deepface package to path
 current_dir = os.path.dirname(os.path.abspath(__file__))
