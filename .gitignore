@@ -1,0 +1,83 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploads and temp files
+uploads/*
+!uploads/.gitkeep
+*.jpg
+*.jpeg
+*.png
+*.gif
+temp_*.jpg
+customer_faces.index
+customer_faces_mapping.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+
+# Test files
+test_*.py
+debug_*.py
+check_*.py
+
+# Old documentation (keep only essential)
+*_FIX*.txt
+*_FIX*.md
+*_FIXED*.txt
+*_FIXED*.md
+CLEANUP_*.bat
+CLEANUP_*.txt
+DELETE_*.sql
+RESET_*.sql
+SIMPLIFY_*.sql
+
+# Benchmarks and experiments
+benchmarks/
+boosted/
+
+# Multiple nested deepface-master folders (keep only root)
+deepface-master/deepface-master/

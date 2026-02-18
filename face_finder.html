@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Finder - DeepFace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: white;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2em;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .card-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+        
+        .card-title {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .card-description {
+            color: #666;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-area:hover {
+            background: #e9ecef;
+            border-color: #5568d3;
+            transform: scale(1.02);
+        }
+        
+        .upload-area.dragover {
+            background: #d4e3ff;
+            border-color: #4c5fd5;
+        }
+        
+        .upload-icon {
+            font-size: 4em;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            color: #333;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .upload-hint {
+            color: #999;
+            font-size: 0.9em;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .preview-container {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .preview-container.show {
+            display: block;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .file-name {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .result-box {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            display: none;
+        }
+        
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .result-error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .result-info {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            color: #0c5460;
+        }
+        
+        .result-icon {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .result-title {
+            font-size: 1.8em;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .result-message {
+            font-size: 1.2em;
+            text-align: center;
+            line-height: 1.6;
+        }
+        
+        .result-details {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 10px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+        }
+        
+        .result-value {
+            color: #666;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #667eea;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+        
+        .status-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .status-item {
+            display: inline-block;
+            margin: 0 20px;
+            color: #666;
+        }
+        
+        .status-icon {
+            font-size: 1.5em;
+            margin-right: 8px;
+        }
+        
+        .status-online {
+            color: #28a745;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Face Finder</h1>
+            <p>Store faces and find them in group photos</p>
+        </div>
+
+        
+        <div class="main-content">
+            <!-- Left Card: Store Person -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">👤</div>
+                    <h2 class="card-title">Store Person</h2>
+                    <p class="card-description">Upload a person's photo to save in database</p>
+                </div>
+                
+                <div class="upload-area" id="uploadArea1" onclick="document.getElementById('fileInput1').click()">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">Click or drag image here</div>
+                    <div class="upload-hint">Supported: JPG, PNG</div>
+                </div>
+                
+                <input type="file" id="fileInput1" class="file-input" accept="image/*">
+                
+                <div class="preview-container" id="preview1">
+                    <img id="previewImg1" class="preview-image" alt="Preview">
+                    <div class="file-name" id="fileName1"></div>
+                </div>
+                
+                <input type="text" id="personName" placeholder="Enter person's name" 
+                       style="width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 10px; 
+                              font-size: 1.1em; margin-top: 20px; display: none;">
+                
+                <button class="btn btn-primary" id="storeBtn" disabled>
+                    💾 Store in Database
+                </button>
+                
+                <div class="loading" id="loading1">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Storing person...</div>
+                </div>
+                
+                <div class="result-box" id="result1"></div>
+            </div>
+
+            
+            <!-- Right Card: Find in Group -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">👥</div>
+                    <h2 class="card-title">Find in Group</h2>
+                    <p class="card-description">Upload a group photo to find stored persons</p>
+                </div>
+                
+                <div class="upload-area" id="uploadArea2" onclick="document.getElementById('fileInput2').click()">
+                    <div class="upload-icon">🖼️</div>
+                    <div class="upload-text">Click or drag group photo here</div>
+                    <div class="upload-hint">Supported: JPG, PNG</div>
+                </div>
+                
+                <input type="file" id="fileInput2" class="file-input" accept="image/*">
+                
+                <div class="preview-container" id="preview2">
+                    <img id="previewImg2" class="preview-image" alt="Preview">
+                    <div class="file-name" id="fileName2"></div>
+                </div>
+                
+                <button class="btn btn-primary" id="findBtn" disabled>
+                    🔍 Find Persons
+                </button>
+                
+                <div class="loading" id="loading2">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Analyzing group photo...</div>
+                </div>
+                
+                <div class="result-box" id="result2"></div>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <span class="status-item">
+                <span class="status-icon">🌐</span>
+                API: <span id="apiStatus">Checking...</span>
+            </span>
+            <span class="status-item">
+                <span class="status-icon">💾</span>
+                Database: <span id="dbStatus">Connected</span>
+            </span>
+        </div>
+    </div>
+
+    
+    <script>
+        const API_URL = 'http://localhost:5005';
+        let selectedFile1 = null;
+        let selectedFile2 = null;
+        
+        // Check API status on load
+        window.onload = async function() {
+            try {
+                const response = await fetch(API_URL);
+                if (response.ok) {
+                    document.getElementById('apiStatus').innerHTML = '<span class="status-online">Online ✓</span>';
+                } else {
+                    document.getElementById('apiStatus').textContent = 'Offline ✗';
+                }
+            } catch (error) {
+                document.getElementById('apiStatus').textContent = 'Offline ✗';
+            }
+        };
+        
+        // File input 1 (Store Person)
+        document.getElementById('fileInput1').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile1 = file;
+                showPreview(file, 'previewImg1', 'fileName1', 'preview1');
+                document.getElementById('personName').style.display = 'block';
+                document.getElementById('personName').value = file.name.split('.')[0];
+                document.getElementById('storeBtn').disabled = false;
+            }
+        });
+        
+        // File input 2 (Find in Group)
+        document.getElementById('fileInput2').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile2 = file;
+                showPreview(file, 'previewImg2', 'fileName2', 'preview2');
+                document.getElementById('findBtn').disabled = false;
+            }
+        });
+
+        
+        // Show image preview
+        function showPreview(file, imgId, nameId, containerId) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById(imgId).src = e.target.result;
+                document.getElementById(nameId).textContent = file.name;
+                document.getElementById(containerId).classList.add('show');
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Drag and drop for upload area 1
+        const uploadArea1 = document.getElementById('uploadArea1');
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea1.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea1.addEventListener(eventName, () => uploadArea1.classList.add('dragover'), false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea1.addEventListener(eventName, () => uploadArea1.classList.remove('dragover'), false);
+        });
+        
+        uploadArea1.addEventListener('drop', function(e) {
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                selectedFile1 = file;
+                showPreview(file, 'previewImg1', 'fileName1', 'preview1');
+                document.getElementById('personName').style.display = 'block';
+                document.getElementById('personName').value = file.name.split('.')[0];
+                document.getElementById('storeBtn').disabled = false;
+            }
+        });
+
+        
+        // Drag and drop for upload area 2
+        const uploadArea2 = document.getElementById('uploadArea2');
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea2.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea2.addEventListener(eventName, () => uploadArea2.classList.add('dragover'), false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea2.addEventListener(eventName, () => uploadArea2.classList.remove('dragover'), false);
+        });
+        
+        uploadArea2.addEventListener('drop', function(e) {
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                selectedFile2 = file;
+                showPreview(file, 'previewImg2', 'fileName2', 'preview2');
+                document.getElementById('findBtn').disabled = false;
+            }
+        });
+        
+        // Store Person Button
+        document.getElementById('storeBtn').addEventListener('click', async function() {
+            if (!selectedFile1) return;
+            
+            const personName = document.getElementById('personName').value || 'unknown';
+            const loading = document.getElementById('loading1');
+            const resultBox = document.getElementById('result1');
+            const btn = this;
+            
+            btn.disabled = true;
+            loading.classList.add('show');
+            resultBox.classList.remove('show');
+
+            
+            try {
+                // Convert image to base64
+                const base64 = await fileToBase64(selectedFile1);
+                
+                // Register face
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        img: base64,
+                        img_name: personName,
+                        model_name: 'Facenet'
+                    })
+                });
+                
+                loading.classList.remove('show');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showResult(resultBox, 'success', '✅ Success!', 
+                        `${personName} has been stored in the database!`, data);
+                } else {
+                    const error = await response.json();
+                    showResult(resultBox, 'error', '❌ Error', 
+                        'Failed to store person. Please try again.', error);
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                showResult(resultBox, 'error', '❌ Error', error.message);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        
+        // Find in Group Button
+        document.getElementById('findBtn').addEventListener('click', async function() {
+            if (!selectedFile2) return;
+            
+            const loading = document.getElementById('loading2');
+            const resultBox = document.getElementById('result2');
+            const btn = this;
+            
+            btn.disabled = true;
+            loading.classList.add('show');
+            resultBox.classList.remove('show');
+            
+            try {
+                // Convert image to base64
+                const base64 = await fileToBase64(selectedFile2);
+                
+                // Search for faces
+                const response = await fetch(`${API_URL}/search`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        img: base64,
+                        model_name: 'Facenet',
+                        k: 10
+                    })
+                });
+                
+                loading.classList.remove('show');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const matches = data.results || [];
+                    const verified = matches.filter(m => m.verified);
+                    
+                    if (verified.length > 0) {
+                        const names = verified.map(m => m.img_name).join(', ');
+                        showResult(resultBox, 'success', '🎉 Found!', 
+                            `Found ${verified.length} person(s) in the group photo: ${names}`, 
+                            { matches: verified });
+                    } else {
+                        showResult(resultBox, 'info', 'ℹ️ Not Found', 
+                            'No registered persons found in this group photo.');
+                    }
+                } else {
+                    const error = await response.json();
+                    showResult(resultBox, 'error', '❌ Error', 
+                        'Failed to analyze group photo.', error);
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                showResult(resultBox, 'error', '❌ Error', error.message);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        
+        // Helper: Convert file to base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        // Helper: Show result
+        function showResult(element, type, title, message, data = null) {
+            element.className = `result-box result-${type} show`;
+            
+            let html = `
+                <div class="result-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</div>
+                <div class="result-title">${title}</div>
+                <div class="result-message">${message}</div>
+            `;
+            
+            if (data && data.matches) {
+                html += '<div class="result-details">';
+                data.matches.forEach((match, i) => {
+                    html += `
+                        <div class="result-item">
+                            <span class="result-label">Person ${i + 1}:</span>
+                            <span class="result-value">${match.img_name}</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Confidence:</span>
+                            <span class="result-value">${(1 - match.distance).toFixed(2)}%</span>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            element.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
